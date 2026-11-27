@@ -123,15 +123,6 @@ class Database:
             )
             conn.commit()
 
-    def update_status(self, user_id: int, status: str) -> None:
-        """Update workflow status of an application."""
-        with self._get_connection() as conn:
-            conn.execute(
-                "UPDATE applications SET status = ?, synced = 0 WHERE user_id = ?",
-                (status, user_id),
-            )
-            conn.commit()
-
     def delete_application(self, user_id: int) -> bool:
         """Delete an application record by user ID."""
         with self._get_connection() as conn:

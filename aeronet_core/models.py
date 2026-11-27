@@ -1,7 +1,6 @@
 """Data models for AeroNet application bot."""
 
-from dataclasses import dataclass, asdict
-from typing import Optional
+from dataclasses import dataclass
 
 
 @dataclass
@@ -36,9 +35,6 @@ class ApplicationData:
             self.created_at,
             self.status,
         ]
-
-    def to_dict(self) -> dict:
-        return asdict(self)
 
 
 @dataclass(frozen=True)

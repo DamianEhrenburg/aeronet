@@ -80,6 +80,19 @@ def format_card(data: dict) -> str:
     )
 
 
+def format_admin_notification(app: ApplicationData) -> str:
+    """Render an HTML-escaped notification message for the administrator."""
+    username = html.escape(app.username) if app.username else "N/A"
+    return (
+        "🚨 <b>Новая заявка на подключение!</b>\n\n"
+        f"👤 {html.escape(app.fio)} (@{username})\n"
+        f"📞 {html.escape(app.phone)}\n"
+        f"🏠 {html.escape(app.address)}\n"
+        f"⚡ {html.escape(app.tariff)}\n"
+        f"💬 {html.escape(app.comments)}"
+    )
+
+
 class BotHandlers:
     """Encapsulates bot command handlers and state transitions."""
 
@@ -553,27 +566,20 @@ class BotHandlers:
             synced=False,
         )
 
-        # 1. Local SQLite persistence (guaranteed, zero data loss)
+        # Persist locally in SQLite before remote sync
         self.db.save_application(app)
         logger.info("Saved application for user %d to local database.", user.id)
 
-        # 2. Async Google Sheets sync
+        # Sync to Google Sheets
         synced = await self.sheets.save_or_update_application(app)
         if synced:
             self.db.mark_as_synced(user.id)
             logger.info("Synchronized application for user %d to Google Sheets.", user.id)
 
-        # 3. Optional Admin notification
+        # Optional admin notification
         if ADMIN_CHAT_ID:
             try:
-                admin_msg = (
-                    "🚨 <b>Новая заявка на подключение!</b>\n\n"
-                    f"👤 {app.fio} (@{app.username or 'N/A'})\n"
-                    f"📞 {app.phone}\n"
-                    f"🏠 {app.address}\n"
-                    f"⚡ {app.tariff}\n"
-                    f"💬 {app.comments}"
-                )
+                admin_msg = format_admin_notification(app)
                 await context.bot.send_message(
                     chat_id=ADMIN_CHAT_ID, text=admin_msg, parse_mode=ParseMode.HTML
                 )
